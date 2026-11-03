@@ -14,3 +14,11 @@ export async function createUser(name: string, age: number) {
     },
   });
 }
+
+export async function deleteUser(id: number) {
+  return await prisma.users.delete({
+    where: {
+      id,
+    },
+  });
+}
