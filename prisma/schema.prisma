@@ -12,3 +12,10 @@ model users {
   name String? @db.VarChar(255)
   age  Int?
 }
+
+model category {
+  id      Int     @id @default(autoincrement())
+  name    String  @db.VarChar(255)
+  slug    String? @db.VarChar(255)
+  iconUrl String? @db.VarChar(255)
+}
