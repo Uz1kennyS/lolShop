@@ -19,3 +19,22 @@ model category {
   slug    String? @db.VarChar(255)
   iconUrl String? @db.VarChar(255)
 }
+
+model products {
+  id            Int     @id @default(autoincrement())
+  name          String  @db.VarChar(255)
+  description   String? @db.VarChar(255)
+  price         Float?  @db.Float
+  originalPrice Float?  @db.Float
+  image         String? @db.VarChar(255)
+  images        String? @db.VarChar(255)
+  category      String? @db.VarChar(255)
+  categoryId    String? @db.VarChar(255)
+  stock         String? @db.VarChar(255)
+  rating        Float?  @db.Float
+  reviewCount   Int?
+  brand         String? @db.VarChar(255)
+  createdAt     String? @db.VarChar(255)
+}
+
+

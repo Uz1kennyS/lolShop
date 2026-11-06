@@ -11,6 +11,7 @@ export default function HomeBanner() {
           fill
           className="object-cover opacity-40"
           unoptimized
+          loading="eager"
         />
         <div className="absolute inset-0 bg-linear-to-t from-slate-950 via-slate-900/80 to-sky-900/40"></div>
       </div>
