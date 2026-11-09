@@ -1,5 +1,6 @@
 import prisma from '@/lib/prisma'
 import { Product } from '@/types'
+import Link from 'next/link'
 
 export default function HomeFeatured() {
   const products: Product[] = prisma.products.findMany({
@@ -7,5 +8,24 @@ export default function HomeFeatured() {
     take: 12,
     orderBy: { id: 'asc' },
   })
-  return <div></div>
+  return (
+    <section className="bg-slate-50 py-14">
+      <div className="container mx-auto px-4">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-10">
+          <div>
+            <h2 className="text-3xl font-bold text-slate-900">精选商品</h2>
+            <p className="text-slate-500 mt-1">为你挑选口碑良好的商品，点击卡片查看详情</p>
+          </div>
+          <div>
+            <Link href="/products" className="text-sky-600 font-semibold hover:text-sky-700">
+              查看全部→
+            </Link>
+          </div>
+        </div>
+        <p className="mt-10 border-t border-slate-200 pt-8 text-center text-sm text-slate-400">
+          我是有底线的~
+        </p>
+      </div>
+    </section>
+  )
 }
