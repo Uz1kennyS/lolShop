@@ -1,8 +1,8 @@
 export interface Category {
   id: number
   name: string
-  slug: string
-  iconUrl: string
+  slug: string | null
+  iconUrl: string | null
 }
 //商品类型
 export interface Product {

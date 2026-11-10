@@ -1,9 +1,10 @@
 import prisma from '@/lib/prisma'
 import { Product } from '@/types'
 import Link from 'next/link'
+import { Infinite } from './Infinite'
 
-export default function HomeFeatured() {
-  const products: Product[] = prisma.products.findMany({
+export default async function HomeFeatured() {
+  const products: Product[] = await prisma.products.findMany({
     skip: 0,
     take: 12,
     orderBy: { id: 'asc' },
@@ -22,6 +23,7 @@ export default function HomeFeatured() {
             </Link>
           </div>
         </div>
+        <Infinite initialData={products} />
         <p className="mt-10 border-t border-slate-200 pt-8 text-center text-sm text-slate-400">
           我是有底线的~
         </p>
