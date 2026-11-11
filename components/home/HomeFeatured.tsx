@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { Infinite } from './Infinite'
 
 export default async function HomeFeatured() {
+  'use cache'
   const products: Product[] = await prisma.products.findMany({
     skip: 0,
     take: 12,
