@@ -1,7 +1,8 @@
 'use client'
 import { Product } from '@/types'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import ProductCard from '../ProductCard'
+import { getFeaturedProducts } from '@/actions/Featured'
 
 function isAtBottom(gap: number) {
   const root = document.scrollingElement ?? document.documentElement
@@ -10,6 +11,32 @@ function isAtBottom(gap: number) {
 
 export function Infinite({ initialData }: { initialData: Product[] }) {
   const [products, setProducts] = useState(initialData)
+  const [hasMore, setHasMore] = useState<boolean>(true)
+  const [skip, setSkip] = useState<number>(12)
+
+  useEffect(() => {
+    if (!hasMore) return
+
+    const load = async () => {
+      const data = await getFeaturedProducts(skip)
+      if (data.length < 12) {
+        setHasMore(false)
+      }
+      setProducts([...products, ...data])
+      setSkip(skip + 12)
+    }
+
+    const tick = () => {
+      const bottom = isAtBottom(100)
+      if (bottom) {
+        load()
+      }
+    }
+
+    window.addEventListener('scroll', tick)
+    return () => window.removeEventListener('scroll', tick)
+  }, [skip, hasMore, products])
+
   return (
     <div className="flex flex-wrap gap-6">
       {products.map(p => (

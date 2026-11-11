@@ -1,3 +1,4 @@
+'use server'
 import prisma from '@/lib/prisma'
 import Link from 'next/link'
 import { Category } from '@/types'
