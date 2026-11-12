@@ -22,7 +22,7 @@ export interface Product {
   createdAt: string | null
 }
 //商品详情
-export interface ProductDetail {
+export interface Detail {
   id: number
   name: string
   tag: string
