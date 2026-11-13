@@ -2,15 +2,64 @@
 import Layout from '@/components/Layout'
 import Link from 'next/link'
 import { useState } from 'react'
+import { AuthResponse } from '@/types'
+import { useRouter } from 'next/navigation'
 export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  const router = useRouter()
+
+  const handleLogin = async () => {
+    setError('')
+
+    // 1. 基础非空校验
+    if (!email.trim()) {
+      setError('请输入邮箱')
+      return
+    }
+
+    // 2. 邮箱格式校验（包含 @ 且符合邮箱基本结构）
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    if (!email.trim() || !emailRegex.test(email.trim())) {
+      setError('请输入有效的邮箱地址')
+      return
+    }
+
+    // 3. 密码长度校验（至少 6 位）
+    if (!password) {
+      setError('请输入密码')
+      return
+    }
+    if (password.length < 6) {
+      setError('密码长度至少为 6 位')
+      return
+    }
+
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'post',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email: email.trim(), password }),
+      })
+      const data: AuthResponse = await res.json()
+      if (data.success) {
+        setError('')
+        router.replace('/')
+      } else {
+        setError(data.message)
+      }
+    } catch {
+      setError('网络请求失败，请稍后重试')
+    }
+  }
   return (
     <Layout>
       <div className="flex min-h-[70vh] items-center justify-center overflow-hidden ">
         <div className="relative overflow-hidden rounded-3xl border border-white/80 bg-white/95 p-8 sm:p-10 w-full max-w-md">
-          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-sky-400 via-cyan-400 to-sky-500" />
+          <div className="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-sky-400 via-cyan-400 to-sky-500" />
           <div className="text-center">
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">登录</h1>
             <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-slate-500">
@@ -52,7 +101,8 @@ export default function LoginPage() {
           </div>
           <button
             type="submit"
-            className="mt-8 w-full rounded-xl bg-gradient-to-r from-sky-600 to-cyan-600 py-3.5 text-sm font-semibold text-white shadow-lg shadow-sky-500/25 outline-none ring-sky-500/40 transition hover:from-sky-500 hover:to-cyan-500 hover:shadow-sky-500/35 active:scale-[0.99]"
+            className="mt-8 w-full rounded-xl bg-linear-to-r from-sky-600 to-cyan-600 py-3.5 text-sm font-semibold text-white shadow-lg shadow-sky-500/25 outline-none ring-sky-500/40 transition hover:from-sky-500 hover:to-cyan-500 hover:shadow-sky-500/35 active:scale-[0.99]"
+            onClick={handleLogin}
           >
             登录
           </button>

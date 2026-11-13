@@ -42,3 +42,39 @@ export interface CartType {
   userId: number
   image: string
 }
+
+// 用户信息（安全返回，不含密码）
+export interface User {
+  id: number
+  name: string
+  email: string
+}
+
+// 注册请求参数
+export interface RegisterRequest {
+  username: string
+  email: string
+  password: string
+}
+
+// 登录请求参数
+export interface LoginRequest {
+  email: string
+  password: string
+}
+
+// 认证响应结构（支持携带用户信息或 Token）
+export interface AuthResponse {
+  success: boolean
+  message: string
+  user?: User
+  token?: string
+}
+
+// 通用 API 响应类型
+export interface ApiResponse<T = unknown> {
+  success: boolean
+  message: string
+  data?: T
+}
+
