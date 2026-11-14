@@ -47,6 +47,7 @@ export default function LoginPage() {
       const data: AuthResponse = await res.json()
       if (data.success) {
         setError('')
+        router.refresh()
         router.replace('/')
       } else {
         setError(data.message)

@@ -1,12 +1,17 @@
 'use client'
 
+import { useAuth } from '@/contexts/authContext'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useState } from 'react'
+
 const naviLink = 'text-gray-700 hover:text-sky-600'
+
 export default function Header() {
-  const [islogin, setIslogin] = useState(false)
-  const [cartNum, setCartNum] = useState(0)
+  const { user, logout } = useAuth()
+  const islogin = Boolean(user)
+  const [cartNum] = useState(0)
+
   return (
     <header className="bg-white shadow-md sticky top-0 z-50 ">
       <div className="mx-auto max-w-6xl h-14 flex items-center px-4 gap-6">
@@ -38,7 +43,9 @@ export default function Header() {
               <Link href="/profile" className={naviLink}>
                 个人中心
               </Link>
-              <button className={naviLink}>退出</button>
+              <button className={naviLink} onClick={logout}>
+                退出
+              </button>
             </>
           ) : (
             <>

@@ -1,36 +1,43 @@
 'use client'
 
-import React, { createContext, useContext, useEffect, useState } from 'react'
-import { User, AuthResponse } from '@/types'
+import React, { createContext, useContext } from 'react'
+import { useRouter } from 'next/navigation'
+import { User } from '@/types'
 
 export interface AuthContextType {
   user: User | null
+  logout: () => Promise<void>
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
-export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-  const [user, setUser] = useState<User | null>(null)
+/**
+ * 官方推荐模式：由根布局 (Server Component) 直出 initialUser，
+ * 客户端 Context 仅作为分发中枢，零额外网络请求、零客户端闪烁。
+ */
+export const AuthProvider = ({
+  children,
+  initialUser = null,
+}: {
+  children: React.ReactNode
+  initialUser?: User | null
+}) => {
+  const router = useRouter()
 
-  useEffect(() => {
-    const initUser = async () => {
-      try {
-        const res = await fetch('/api/auth/me')
-        if (res.ok) {
-          const data: AuthResponse = await res.json()
-          if (data.success && data.user) {
-            setUser(data.user)
-          }
-        }
-      } catch {
-        setUser(null)
-      }
+  const logout = async () => {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' })
+    } catch {
+      // 容错处理
+    } finally {
+      router.push('/login')
+      router.refresh()
     }
+  }
 
-    initUser()
-  }, [])
-
-  return <AuthContext.Provider value={{ user }}>{children}</AuthContext.Provider>
+  return (
+    <AuthContext.Provider value={{ user: initialUser, logout }}>{children}</AuthContext.Provider>
+  )
 }
 
 export const useAuth = () => {
