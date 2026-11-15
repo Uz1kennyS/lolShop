@@ -10,7 +10,7 @@ datasource db {
 model users {
   id       Int    @id @default(autoincrement())
   name     String @db.VarChar(255)
-  email    String @db.VarChar(255) @unique
+  email    String @unique @db.VarChar(255)
   password String @db.VarChar(255)
 }
 
@@ -40,10 +40,25 @@ model products {
 
 /// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
 model productdetail {
+  id        Int     @id @default(autoincrement())
+  name      String  @db.VarChar(255)
+  tag       String? @db.VarChar(255)
+  productId Int?
+  spec      String? @db.VarChar(255)
+  specValue String? @db.VarChar(255)
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model cart {
   id        Int    @id @default(autoincrement())
   name      String @db.VarChar(255)
-  tag       String @db.VarChar(255)
   productId Int
-  spec      String @db.VarChar(255)
-  specValue String @db.VarChar(255)
+  count     Int    @default(1)
+  price     Float  @db.Float
+  category  String @db.VarChar(255)
+  userId    Int
+  image     String @db.VarChar(255)
+
+  @@index([productId], map: "idx_productId")
+  @@index([userId], map: "idx_userId")
 }
