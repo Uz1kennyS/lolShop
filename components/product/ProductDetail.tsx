@@ -129,7 +129,7 @@ export default function ProductDetail({ product, detail }: { product: Product; d
                 以下为演示占位，后续可对接商品 SKU 与规格库。
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
-                {detail.tag.split(',').map(label => (
+                {detail.tag?.split(',').map(label => (
                   <span
                     key={label}
                     className="rounded border border-slate-200/80 bg-slate-50/90 px-3 py-1.5 text-xs font-medium text-slate-700"
@@ -143,11 +143,11 @@ export default function ProductDetail({ product, detail }: { product: Product; d
 
           <div className="rounded-xl border border-slate-100 p-5 bg-white">
             <h3 className="text-sm font-semibold text-slate-900">规格摘要</h3>
-            {detail.spec.split(',').map((spec, index) => (
+            {detail.spec?.split(',').map((spec, index) => (
               <div key={spec} className="flex flex-wrap items-baseline justify-between py-3 mt-2">
                 <div className="text-slate-500">{spec}</div>
                 <div className="text-right font-medium text-slate-800">
-                  {detail.specValue.split(',')[index]}
+                  {detail.specValue?.split(',')[index]}
                 </div>
               </div>
             ))}

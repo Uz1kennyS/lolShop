@@ -25,10 +25,10 @@ export interface Product {
 export interface Detail {
   id: number
   name: string
-  tag: string
-  spec: string
-  productId: number
-  specValue: string
+  tag: string | null
+  spec: string | null
+  productId: number | null
+  specValue: string | null
 }
 
 //购物车商品
