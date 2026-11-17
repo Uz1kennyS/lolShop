@@ -6,7 +6,13 @@ import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
-export default function ProductDetail({ product, detail }: { product: Product; detail: Detail }) {
+export default function ProductDetail({
+  product,
+  detail,
+}: {
+  product: Product
+  detail: Detail | null
+}) {
   const [selected, setSelected] = useState(0)
   const [quantity, setQuantity] = useState(1)
   const { user } = useAuth()
@@ -15,17 +21,21 @@ export default function ProductDetail({ product, detail }: { product: Product; d
   const handleAddCart = async () => {
     if (!user) {
       router.replace('/login')
+      return
     }
-    await addCart(
+    const res = await addCart(
       product.name,
       product.id,
-      user?.id as number,
-      product.images?.split(',')[selected] as string,
-      product.category as string,
+      product.images?.split(',')[selected] || product.image || '',
+      product.category || '',
       quantity,
-      product.price as number
+      product.price || 0
     )
-    alert('success')
+    if (res?.success) {
+      alert('添加成功')
+    } else {
+      alert(res?.message || '添加失败')
+    }
   }
   return (
     <div>
@@ -33,7 +43,7 @@ export default function ProductDetail({ product, detail }: { product: Product; d
         <div className="lg:flex-1">
           <div className="relative aspect-square overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
             <Image
-              src={product.images?.split(',')[selected] || ''}
+              src={product.images?.split(',')[selected] || (product.image as string)}
               alt="product"
               fill
               sizes="(max-width:768px) 100vw,(max-width:1200px) 50vw,25vw"
@@ -122,36 +132,47 @@ export default function ProductDetail({ product, detail }: { product: Product; d
             ))}
           </div>
 
-          <div className="space-y-5 border-t border-slate-100 pt-6">
-            <div>
-              <h3 className="text-sm font-semibold text-slate-900">核心参数</h3>
-              <p className="mt-1 text-xs text-slate-500">
-                以下为演示占位，后续可对接商品 SKU 与规格库。
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {detail.tag?.split(',').map(label => (
-                  <span
-                    key={label}
-                    className="rounded border border-slate-200/80 bg-slate-50/90 px-3 py-1.5 text-xs font-medium text-slate-700"
-                  >
-                    {label}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-slate-100 p-5 bg-white">
-            <h3 className="text-sm font-semibold text-slate-900">规格摘要</h3>
-            {detail.spec?.split(',').map((spec, index) => (
-              <div key={spec} className="flex flex-wrap items-baseline justify-between py-3 mt-2">
-                <div className="text-slate-500">{spec}</div>
-                <div className="text-right font-medium text-slate-800">
-                  {detail.specValue?.split(',')[index]}
+          {detail && (
+            <>
+              {detail.tag && (
+                <div className="space-y-5 border-t border-slate-100 pt-6">
+                  <div>
+                    <h3 className="text-sm font-semibold text-slate-900">核心参数</h3>
+                    <p className="mt-1 text-xs text-slate-500">
+                      以下为演示占位，后续可对接商品 SKU 与规格库。
+                    </p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {detail.tag.split(',').map(label => (
+                        <span
+                          key={label}
+                          className="rounded border border-slate-200/80 bg-slate-50/90 px-3 py-1.5 text-xs font-medium text-slate-700"
+                        >
+                          {label}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              )}
+
+              {detail.spec && (
+                <div className="rounded-xl border border-slate-100 p-5 bg-white">
+                  <h3 className="text-sm font-semibold text-slate-900">规格摘要</h3>
+                  {detail.spec.split(',').map((spec, index) => (
+                    <div
+                      key={spec}
+                      className="flex flex-wrap items-baseline justify-between py-3 mt-2"
+                    >
+                      <div className="text-slate-500">{spec}</div>
+                      <div className="text-right font-medium text-slate-800">
+                        {detail.specValue?.split(',')[index]}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
         </div>
       </div>
     </div>

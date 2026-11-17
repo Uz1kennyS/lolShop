@@ -1,16 +1,29 @@
 'use client'
 
+import { getCart } from '@/actions/cart'
 import { useAuth } from '@/contexts/authContext'
 import Image from 'next/image'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 const naviLink = 'text-gray-700 hover:text-sky-600'
 
 export default function Header() {
   const { user, logout } = useAuth()
   const islogin = Boolean(user)
-  const [cartNum] = useState(0)
+  const [cartNum, setCartNum] = useState(0)
+  useEffect(() => {
+    const getCartNum = async () => {
+      const res = await getCart()
+      if (res.success) {
+        setCartNum(res.data?.length as number)
+      } else {
+        setCartNum(0)
+        return
+      }
+    }
+    getCartNum()
+  }, [])
 
   return (
     <header className="bg-white shadow-md sticky top-0 z-50 ">

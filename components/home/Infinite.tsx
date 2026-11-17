@@ -2,7 +2,7 @@
 import { Product } from '@/types'
 import { useEffect, useState } from 'react'
 import ProductCard from '../ProductCard'
-import { getFeaturedProducts } from '@/actions/Featured'
+import { getFeaturedProducts } from '@/actions/featured'
 
 function isAtBottom(gap: number) {
   const root = document.scrollingElement ?? document.documentElement
