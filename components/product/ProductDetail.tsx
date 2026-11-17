@@ -1,11 +1,32 @@
 'use client'
+import { addCart } from '@/actions/cart'
+import { useAuth } from '@/contexts/authContext'
 import { Detail, Product } from '@/types'
 import Image from 'next/image'
+import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
 export default function ProductDetail({ product, detail }: { product: Product; detail: Detail }) {
   const [selected, setSelected] = useState(0)
   const [quantity, setQuantity] = useState(1)
+  const { user } = useAuth()
+  const router = useRouter()
+
+  const handleAddCart = async () => {
+    if (!user) {
+      router.replace('/login')
+    }
+    await addCart(
+      product.name,
+      product.id,
+      user?.id as number,
+      product.images?.split(',')[selected] as string,
+      product.category as string,
+      quantity,
+      product.price as number
+    )
+    alert('success')
+  }
   return (
     <div>
       <div className="flex flex-col lg:flex-row gap-10">
@@ -82,7 +103,10 @@ export default function ProductDetail({ product, detail }: { product: Product; d
           </div>
 
           <div className="flex flex-col sm:flex-row gap-3">
-            <button className="flex-1 rounded-xl bg-sky-600 py-3.5 font-semibold text-white hover:bg-sky-700">
+            <button
+              className="flex-1 rounded-xl bg-sky-600 py-3.5 font-semibold text-white hover:bg-sky-700"
+              onClick={handleAddCart}
+            >
               加入购物车
             </button>
             <button className="flex-1 rounded-xl bg-red-600 py-3.5 font-semibold text-white hover:bg-red-700">
