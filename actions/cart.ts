@@ -68,6 +68,30 @@ export async function getCart() {
     })
     return { success: true, data: cart }
   } catch {
-    return { success: false, message: '获取购物车失败' }
+    return { success: false, message: '获取购物车数据失败' }
+  }
+}
+
+export async function deleteItem(id: number) {
+  const user = await getCurrentUser()
+  if (!user) {
+    return { success: false, message: '请先登录' }
+  }
+
+  try {
+    const res = await prisma.cart.deleteMany({
+      where: {
+        id,
+        userId: user.id,
+      },
+    })
+
+    if (res.count === 0) {
+      return { success: false, message: '商品不存在或无权删除' }
+    }
+
+    return { success: true, message: '删除成功' }
+  } catch {
+    return { success: false, message: '删除购物车商品失败' }
   }
 }

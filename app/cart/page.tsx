@@ -1,30 +1,73 @@
 'use client'
 
 import Layout from '@/components/Layout'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
+import { deleteItem, getCart } from '@/actions/cart'
+import { CartType } from '@/types'
 
 export default function CartPage() {
-  const mock = [
-    {
-      id: 1,
-      name: '商品1',
-      price: 100,
-      image: 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=500',
-      category: '电子产品',
-      count: 1,
-    },
-    {
-      id: 2,
-      name: '商品2',
-      price: 200,
-      image: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=500',
-      category: '电子产品',
-      count: 2,
-    },
-  ]
-  const [cartItems, setCartItems] = useState(mock)
+  const [cartItems, setCartItems] = useState<CartType[]>([])
+  const [loading, setLoading] = useState(true)
+  const [deletingId, setDeletingId] = useState<number | null>(null)
+
+  const handleDelete = async (id: number) => {
+    if (deletingId) return
+    setDeletingId(id)
+    try {
+      const res = await deleteItem(id)
+      if (res.success) {
+        setCartItems(prev => {
+          const updated = prev.filter(item => item.id !== id)
+          // 触发广播事件，通知 Header 即时同步数量
+          window.dispatchEvent(
+            new CustomEvent('cart-updated', { detail: { count: updated.length } })
+          )
+          return updated
+        })
+      } else {
+        alert(res.message || '删除失败')
+      }
+    } catch {
+      alert('网络错误，删除失败')
+    } finally {
+      setDeletingId(null)
+    }
+  }
+
+  useEffect(() => {
+    let ignore = false
+
+    async function fetchCart() {
+      try {
+        const res = await getCart()
+        if (!ignore && res.success && res.data) {
+          setCartItems(res.data)
+        }
+      } finally {
+        if (!ignore) {
+          setLoading(false)
+        }
+      }
+    }
+
+    fetchCart()
+
+    return () => {
+      ignore = true
+    }
+  }, [])
+
+  if (loading) {
+    return (
+      <Layout>
+        <div className="container mx-auto px-4 py-12 min-h-[70vh] flex items-center justify-center">
+          <div className="text-slate-400 text-sm">加载中...</div>
+        </div>
+      </Layout>
+    )
+  }
 
   if (cartItems.length === 0) {
     return (
@@ -42,7 +85,7 @@ export default function CartPage() {
             <h2 className="text-2xl font-bold text-gray-800 mb-2">购物车是空的</h2>
             <p className="text-gray-500 mb-6">快去选购您喜欢的商品吧</p>
             <Link
-              href="/products/1"
+              href="/"
               className="inline-block bg-sky-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-sky-700 transition"
             >
               去购物
@@ -124,7 +167,12 @@ export default function CartPage() {
                       </div>
                       <button
                         type="button"
-                        className="rounded-lg p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                        onClick={() => handleDelete(item.id)}
+                        disabled={deletingId === item.id}
+                        className={`rounded-lg p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition ${
+                          deletingId === item.id ? 'opacity-40 cursor-not-allowed' : ''
+                        }`}
+                        title="删除商品"
                       >
                         <svg
                           className="h-5 w-5"
@@ -152,7 +200,9 @@ export default function CartPage() {
                 <div className="mt-5 space-y-3 text-sm text-slate-600">
                   <div className="flex justify-between">
                     <div>商品总数</div>
-                    <div className="font-medium text-slate-900">10件</div>
+                    <div className="font-medium text-slate-900">
+                      {cartItems.reduce((acc, items) => acc + items.count, 0)}件
+                    </div>
                   </div>
                   <div className="flex justify-between">
                     <div>优惠金额</div>
@@ -166,7 +216,12 @@ export default function CartPage() {
                 <div className="mt-5 border-t border-slate-200 pt-4">
                   <div className="flex justify-between text-base font-bold text-slate-900">
                     <span>总计</span>
-                    <span className="text-rose-600">¥100</span>
+                    <span className="text-rose-600">
+                      ¥
+                      {cartItems
+                        .reduce((acc, items) => acc + items.count * items.price, 0)
+                        .toLocaleString()}
+                    </span>
                   </div>
                 </div>
                 <button

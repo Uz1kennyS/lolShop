@@ -12,18 +12,39 @@ export default function Header() {
   const { user, logout } = useAuth()
   const islogin = Boolean(user)
   const [cartNum, setCartNum] = useState(0)
+
   useEffect(() => {
-    const getCartNum = async () => {
+    let ignore = false
+
+    const fetchCartNum = async () => {
       const res = await getCart()
-      if (res.success) {
-        setCartNum(res.data?.length as number)
-      } else {
-        setCartNum(0)
-        return
+      if (!ignore) {
+        if (res.success && res.data) {
+          setCartNum(res.data.length)
+        } else {
+          setCartNum(0)
+        }
       }
     }
-    getCartNum()
-  }, [])
+
+    fetchCartNum()
+
+    // 监听购物车数据变动事件（删除、添加商品等）
+    const handleCartUpdate = (e: Event) => {
+      const customEvent = e as CustomEvent<{ count?: number }>
+      if (typeof customEvent.detail?.count === 'number') {
+        setCartNum(customEvent.detail.count)
+      } else {
+        fetchCartNum()
+      }
+    }
+
+    window.addEventListener('cart-updated', handleCartUpdate)
+    return () => {
+      ignore = true
+      window.removeEventListener('cart-updated', handleCartUpdate)
+    }
+  }, [user])
 
   return (
     <header className="bg-white shadow-md sticky top-0 z-50 ">
@@ -73,7 +94,7 @@ export default function Header() {
           <Link href="/cart" className="transition-opacity hover:opacity-70 relative">
             <Image src="/icons/cart.png" alt="购物车" width={24} height={24} className="h-6 w-6" />
             {cartNum > 0 && (
-              <span className="absolute -right-3 -top-2.5 flex h-5 min-w-5 items-center justify-center bg-red-500 rounded-full">
+              <span className="absolute -right-3 -top-2.5 flex h-5 min-w-5 items-center justify-center bg-red-500 text-white text-xs px-1 font-semibold rounded-full">
                 {cartNum}
               </span>
             )}
