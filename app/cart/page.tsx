@@ -6,11 +6,13 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { deleteItem, getCart } from '@/actions/cart'
 import { CartType } from '@/types'
+import { useAuth } from '@/contexts/authContext'
 
 export default function CartPage() {
   const [cartItems, setCartItems] = useState<CartType[]>([])
   const [loading, setLoading] = useState(true)
   const [deletingId, setDeletingId] = useState<number | null>(null)
+  const { user } = useAuth()
 
   const handleDelete = async (id: number) => {
     if (deletingId) return
@@ -41,9 +43,11 @@ export default function CartPage() {
 
     async function fetchCart() {
       try {
-        const res = await getCart()
-        if (!ignore && res.success && res.data) {
-          setCartItems(res.data)
+        if (user) {
+          const res = await getCart()
+          if (!ignore && res.success && res.data) {
+            setCartItems(res.data)
+          }
         }
       } finally {
         if (!ignore) {

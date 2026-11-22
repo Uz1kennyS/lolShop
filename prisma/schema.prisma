@@ -62,3 +62,22 @@ model cart {
   @@index([productId], map: "idx_productId")
   @@index([userId], map: "idx_userId")
 }
+
+model question {
+  q_id      Int      @id @default(autoincrement())
+  productId Int
+  question  String   @db.VarChar(255)
+  answers   answer[]
+
+  @@index([productId], map: "idx_productId")
+}
+
+model answer {
+  a_id     Int      @id @default(autoincrement())
+  q_id     Int
+  content  String   @db.VarChar(500)
+  helpful  Int?
+  question question @relation(fields: [q_id], references: [q_id], onDelete: Cascade, map: "fk_answer_question")
+
+  @@index([q_id], map: "idx_q_id")
+}

@@ -17,12 +17,14 @@ export default function Header() {
     let ignore = false
 
     const fetchCartNum = async () => {
-      const res = await getCart()
-      if (!ignore) {
-        if (res.success && res.data) {
-          setCartNum(res.data.length)
-        } else {
-          setCartNum(0)
+      if (user) {
+        const res = await getCart()
+        if (!ignore) {
+          if (res.success && res.data) {
+            setCartNum(res.data.length)
+          } else {
+            setCartNum(0)
+          }
         }
       }
     }

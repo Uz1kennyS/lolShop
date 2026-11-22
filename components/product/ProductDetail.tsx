@@ -5,6 +5,7 @@ import { Detail, Product } from '@/types'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import { AskEveryone } from './AskEveryOne'
 
 export default function ProductDetail({
   product,
@@ -32,6 +33,8 @@ export default function ProductDetail({
       product.price || 0
     )
     if (res?.success) {
+      // 触发广播事件，通知 Header 即时同步购物车数量
+      window.dispatchEvent(new Event('cart-updated'))
       alert('添加成功')
     } else {
       alert(res?.message || '添加失败')
@@ -39,6 +42,7 @@ export default function ProductDetail({
   }
   return (
     <div>
+      {/* 商品详情信息 */}
       <div className="flex flex-col lg:flex-row gap-10">
         <div className="lg:flex-1">
           <div className="relative aspect-square overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
@@ -174,6 +178,10 @@ export default function ProductDetail({
             </>
           )}
         </div>
+      </div>
+      {/* 问大家模块 */}
+      <div className="mt-5">
+        <AskEveryone />
       </div>
     </div>
   )
