@@ -78,3 +78,20 @@ export interface ApiResponse<T = unknown> {
   data?: T
 }
 
+// 回答项类型
+export interface AnswerItem {
+  a_id: number
+  q_id: number
+  content: string
+  helpful: number | null
+}
+
+// 包含回答列表的问题类型
+export interface QuestionWithAnswers {
+  q_id: number
+  productId: number
+  question: string
+  answers: AnswerItem[]
+}
+
+

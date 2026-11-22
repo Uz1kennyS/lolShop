@@ -1,7 +1,7 @@
 'use client'
 import { addCart } from '@/actions/cart'
 import { useAuth } from '@/contexts/authContext'
-import { Detail, Product } from '@/types'
+import { Detail, Product, QuestionWithAnswers } from '@/types'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
@@ -10,9 +10,11 @@ import { AskEveryone } from './AskEveryOne'
 export default function ProductDetail({
   product,
   detail,
+  qaList,
 }: {
   product: Product
   detail: Detail | null
+  qaList: QuestionWithAnswers[]
 }) {
   const [selected, setSelected] = useState(0)
   const [quantity, setQuantity] = useState(1)
@@ -181,7 +183,7 @@ export default function ProductDetail({
       </div>
       {/* 问大家模块 */}
       <div className="mt-5">
-        <AskEveryone />
+        <AskEveryone qaList={qaList} productId={product.id} />
       </div>
     </div>
   )

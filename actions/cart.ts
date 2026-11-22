@@ -3,6 +3,7 @@
 import prisma from '@/lib/prisma'
 import { getCurrentUser } from '@/lib/auth'
 import { CartType } from '@/types'
+import { updateTag } from 'next/cache'
 
 export async function addCart(
   name: string,
@@ -93,5 +94,24 @@ export async function deleteItem(id: number) {
     return { success: true, message: '删除成功' }
   } catch {
     return { success: false, message: '删除购物车商品失败' }
+  }
+}
+
+export async function ask(question: { productId: number; question: string }) {
+  const user = await getCurrentUser()
+  if (!user) {
+    return { success: false, message: '请先登录' }
+  }
+  try {
+    await prisma.question.create({
+      data: {
+        productId: question.productId,
+        question: question.question,
+      },
+    })
+    updateTag('product')
+    return { success: true, message: '提问成功' }
+  } catch {
+    return { success: false, message: '提问失败' }
   }
 }
