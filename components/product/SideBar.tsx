@@ -14,7 +14,7 @@ export default async function SideBar({ activeId }: { activeId: number | undefin
         </div>
         <nav className="flex flex-wrap items-center gap-2 overflow-x-auto pb-1 sm:flex-nowrap sm:overflow-visible">
           <Link
-            href="/proucts"
+            href="/products"
             className={`rounded-full px-4 py-2 text-sm font-medium transition ${!activeId ? 'bg-sky-100 text-sky-800 ring-1 ring-sky-200' : 'bg-slate-50 text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`}
           >
             全部商品
