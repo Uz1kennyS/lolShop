@@ -14,13 +14,16 @@ export function AskEveryone({
   productId: number
 }) {
   const [content, setContent] = useState<string>('')
+  const remain = 200 - content.length
   const { user } = useAuth()
   const router = useRouter()
   const handleAsk = async () => {
     if (!user) {
       router.push('/login')
+      return
     }
-    ask({ productId, question: content })
+    if (!content.trim()) return
+    await ask({ productId, question: content })
     setContent('')
   }
   return (
@@ -73,22 +76,21 @@ export function AskEveryone({
         >
           我要提问
         </label>
-        <p className="mt-1 text-xs text-slate-500">
-          描述尽量具体，方便买过的人回答你（可先写静态文案，后续再接提交逻辑）。
-        </p>
+        <p className="mt-1 text-xs text-slate-500">描述尽量具体，方便买过的人回答你。</p>
         <textarea
           id="product-ask-new-question"
           name="question"
           rows={4}
+          maxLength={200}
           value={content}
           onChange={e => {
-            setContent(e.target.value)
+            setContent(e.target.value.slice(0, 200))
           }}
           placeholder="例如：这款颜色实拍偏深还是偏浅？和官网图差别大吗？"
           className="mt-4 w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 shadow-inner shadow-slate-100/80 outline-none transition placeholder:text-slate-400 focus:border-sky-400 focus:ring-2 focus:ring-sky-500/20"
         />
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <span className="text-xs text-slate-400">还可输入约 200 字（静态占位）</span>
+          <span className="text-xs text-slate-400">还可输入约{remain}字</span>
           <button
             type="button"
             className="inline-flex items-center justify-center rounded-xl bg-sky-600 px-6 py-2.5 text-sm font-semibold text-white shadow-md shadow-sky-600/25 transition hover:bg-sky-700 active:scale-[0.98]"
