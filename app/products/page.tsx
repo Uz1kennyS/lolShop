@@ -1,10 +1,13 @@
 import Layout from '@/components/Layout'
+import Pagination from '@/components/product/Pagination'
 import SideBar from '@/components/product/SideBar'
 import ProductCard from '@/components/ProductCard'
 import prisma from '@/lib/prisma'
 import { Product } from '@/types'
 import Link from 'next/link'
 import { Suspense } from 'react'
+
+const PAGE_SIZE = 2
 
 interface PageProps {
   searchParams: Promise<{ page?: string; category?: string }>
@@ -13,24 +16,41 @@ interface PageProps {
 async function ProductDetail({ searchParams }: PageProps) {
   const { category, page } = await searchParams
   const categoryId = category ? Number(category) : undefined
+  const where = category ? { categoryId: category } : undefined
+
+  const total = await prisma.products.count({ where })
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
+  const parsedPage = Number(page)
+  const rawPage = Number.isInteger(parsedPage) && parsedPage >= 1 ? parsedPage : 1
+  const currentPage = Math.min(rawPage, totalPages)
+
   const products: Product[] = await prisma.products.findMany({
-    skip: 0,
-    take: 12,
+    where,
+    skip: (currentPage - 1) * PAGE_SIZE,
+    take: PAGE_SIZE,
     orderBy: { id: 'asc' },
   })
+
   return (
     <>
       <SideBar activeId={categoryId} />
-      <div className="flex flex-wrap gap-4">
-        {products.map(item => (
-          <div
-            key={item.id}
-            className="w-full min-w-0 sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-3rem)/4)]"
-          >
-            <ProductCard product={item} />
-          </div>
-        ))}
-      </div>
+      {products.length === 0 ? (
+        <div className="rounded-xl border border-slate-100 bg-white py-16 text-center text-sm text-slate-400">
+          该分类下暂无商品
+        </div>
+      ) : (
+        <div className="flex flex-wrap gap-4">
+          {products.map(item => (
+            <div
+              key={item.id}
+              className="w-full min-w-0 sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-3rem)/4)]"
+            >
+              <ProductCard product={item} />
+            </div>
+          ))}
+        </div>
+      )}
+      <Pagination total={total} currentPage={currentPage} pageSize={PAGE_SIZE} />
     </>
   )
 }
