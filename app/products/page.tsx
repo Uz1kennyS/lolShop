@@ -7,7 +7,7 @@ import { Product } from '@/types'
 import Link from 'next/link'
 import { Suspense } from 'react'
 
-const PAGE_SIZE = 2
+const PAGE_SIZE = 12
 
 interface PageProps {
   searchParams: Promise<{ page?: string; category?: string }>

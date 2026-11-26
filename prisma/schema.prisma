@@ -40,12 +40,12 @@ model products {
 
 /// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
 model productdetail {
-  id        Int     @id @default(autoincrement())
-  name      String  @db.VarChar(255)
-  tag       String? @db.VarChar(255)
-  productId Int?
-  spec      String? @db.VarChar(255)
-  specValue String? @db.VarChar(255)
+  id        Int    @id @default(autoincrement())
+  name      String @db.VarChar(255)
+  tag       String @db.VarChar(255)
+  productId Int
+  spec      String @db.VarChar(255)
+  specValue String @db.VarChar(255)
 }
 
 /// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
@@ -80,4 +80,30 @@ model answer {
   question question @relation(fields: [q_id], references: [q_id], onDelete: Cascade, map: "fk_answer_question")
 
   @@index([q_id], map: "idx_q_id")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model order {
+  id          Int          @id @default(autoincrement())
+  orderNo     String       @db.VarChar(32)
+  createdAt   DateTime     @db.DateTime(0)
+  status      order_status
+  statusLabel String       @db.VarChar(32)
+  total       Float        @db.Float
+  name        String       @db.VarChar(255)
+  spec        String       @db.VarChar(255)
+  qty         Int
+  price       Float        @db.Float
+  recipient   String       @db.VarChar(64)
+  address     String       @db.VarChar(255)
+  payment     String       @db.VarChar(64)
+  express     String       @db.VarChar(128)
+  userId      Int
+}
+
+enum order_status {
+  pending
+  shipped
+  completed
+  cancelled
 }

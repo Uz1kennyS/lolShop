@@ -94,4 +94,22 @@ export interface QuestionWithAnswers {
   answers: AnswerItem[]
 }
 
-
+//订单类型
+type OrderStatus = 'pending' | 'shipped' | 'completed' | 'cancelled'
+export interface OrderType {
+  id: string
+  orderNo: string
+  createdAt: string
+  status: OrderStatus
+  statusLabel: string
+  total: number
+  name: string
+  spec: string
+  qty: number
+  price: number
+  recipient: string
+  address: string
+  payment: string
+  express: string
+  userId: number
+}
