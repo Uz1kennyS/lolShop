@@ -95,11 +95,11 @@ export interface QuestionWithAnswers {
 }
 
 //订单类型
-type OrderStatus = 'pending' | 'shipped' | 'completed' | 'cancelled'
+export type OrderStatus = 'pending' | 'shipped' | 'completed' | 'cancelled'
 export interface OrderType {
-  id: string
+  id: number
   orderNo: string
-  createdAt: string
+  createdAt: Date
   status: OrderStatus
   statusLabel: string
   total: number

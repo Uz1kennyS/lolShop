@@ -40,12 +40,12 @@ model products {
 
 /// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
 model productdetail {
-  id        Int    @id @default(autoincrement())
-  name      String @db.VarChar(255)
-  tag       String @db.VarChar(255)
-  productId Int
-  spec      String @db.VarChar(255)
-  specValue String @db.VarChar(255)
+  id        Int     @id @default(autoincrement())
+  name      String  @db.VarChar(255)
+  tag       String? @db.VarChar(255)
+  productId Int?
+  spec      String? @db.VarChar(255)
+  specValue String? @db.VarChar(255)
 }
 
 /// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments

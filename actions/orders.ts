@@ -6,6 +6,7 @@ import { OrderType } from '@/types'
 export async function getOrders() {
   const user = await getCurrentUser()
   const userId = user?.id
+  if (!user) return { success: false, message: '请先登录' }
   try {
     const orders: OrderType[] = await prisma.order.findMany({
       where: {
