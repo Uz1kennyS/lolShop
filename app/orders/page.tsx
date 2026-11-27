@@ -2,7 +2,7 @@
 
 import Layout from '@/components/Layout'
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { OrderType, OrderStatus } from '@/types'
 import { getOrders } from '@/actions/orders'
 import { useAuth } from '@/contexts/authContext'
@@ -45,6 +45,16 @@ export default function OrdersPage() {
     }
   }, [])
 
+  const data = useMemo(() => {
+    const all = orders.length
+    const pending = orders.filter(i => i.status == 'pending').length
+    const done = orders.filter(i => i.status == 'completed').length
+    const sum = orders
+      .filter(i => i.status !== 'cancelled')
+      .reduce((acc, cur) => acc + cur.total, 0)
+    return { all, pending, done, sum }
+  }, [orders])
+
   return (
     <Layout>
       <div className="min-h-[70vh] bg-linear-to-b from-slate-50 via-white to-slate-50/90">
@@ -62,22 +72,22 @@ export default function OrdersPage() {
               <div className="flex flex-wrap gap-3 sm:flex-nowrap">
                 <div className="min-w-22 flex-1 rounded-xl border border-slate-200/90 bg-slate-50/80 px-4 py-3 text-center shadow-sm">
                   <p className="whitespace-nowrap text-xs text-slate-500">全部订单</p>
-                  <p className="mt-1 text-xl font-bold text-slate-900">5</p>
+                  <p className="mt-1 text-xl font-bold text-slate-900">{data.all}</p>
                 </div>
 
                 <div className="min-w-22 flex-1 rounded-xl border border-amber-100 bg-amber-50/60 px-4 py-3 text-center shadow-sm">
                   <p className="whitespace-nowrap text-xs text-amber-700/90">待发货</p>
-                  <p className="mt-1 text-xl font-bold text-amber-900">1</p>
+                  <p className="mt-1 text-xl font-bold text-amber-900">{data.pending}</p>
                 </div>
 
                 <div className="min-w-22 flex-1 rounded-xl border border-emerald-100 bg-emerald-50/60 px-4 py-3 text-center shadow-sm">
                   <p className="whitespace-nowrap text-xs text-emerald-700/90">已完成</p>
-                  <p className="mt-1 text-xl font-bold text-emerald-900">2</p>
+                  <p className="mt-1 text-xl font-bold text-emerald-900">{data.done}</p>
                 </div>
 
                 <div className="min-w-22 flex-1 rounded-xl border border-sky-100 bg-sky-50/60 px-4 py-3 text-center shadow-sm">
                   <p className="whitespace-nowrap text-xs text-sky-700/90">有效金额</p>
-                  <p className="mt-1 text-lg font-bold text-sky-900">¥5000</p>
+                  <p className="mt-1 text-lg font-bold text-sky-900">¥{data.sum}</p>
                 </div>
               </div>
             </div>

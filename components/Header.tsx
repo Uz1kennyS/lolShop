@@ -80,7 +80,7 @@ export default function Header() {
                 个人中心
               </Link>
               <button className={naviLink} onClick={logout}>
-                退出
+                退出登录
               </button>
             </>
           ) : (
