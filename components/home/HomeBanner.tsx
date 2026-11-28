@@ -31,12 +31,6 @@ export default function HomeBanner() {
             >
               进入商城
             </Link>
-            <Link
-              href="/dashboard"
-              className="items-center justify-center px-8 py-3 font-semibold text-white rounded-lg border border-white/30 bg-white/5 hover:bg-white/10"
-            >
-              控制台
-            </Link>
           </div>
         </div>
       </div>

@@ -113,3 +113,14 @@ export interface OrderType {
   express: string
   userId: number
 }
+
+// 收货地址类型
+export interface AddressType {
+  id: number
+  tag: string
+  isDefault: boolean
+  name: string
+  tel: string
+  address: string
+  userId: number
+}

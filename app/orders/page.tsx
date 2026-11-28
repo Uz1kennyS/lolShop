@@ -22,7 +22,18 @@ function statusBadgeClass(status: OrderStatus) {
 
 export default function OrdersPage() {
   const [orders, setOrders] = useState<OrderType[]>([])
+  const [query, setQuery] = useState('')
   const { user } = useAuth()
+
+  const filterData = useMemo(() => {
+    if (!query) return orders
+    return orders.filter(order => {
+      const orderNoMatch = order.orderNo.toLocaleLowerCase().includes(query)
+      const nameMatch = order.name.includes(query)
+      const addressMatch = order.address.toLowerCase().includes(query)
+      return orderNoMatch || nameMatch || addressMatch
+    })
+  }, [orders, query])
 
   useEffect(() => {
     let ignore = false
@@ -43,7 +54,7 @@ export default function OrdersPage() {
     return () => {
       ignore = true
     }
-  }, [])
+  }, [user])
 
   const data = useMemo(() => {
     const all = orders.length
@@ -105,7 +116,11 @@ export default function OrdersPage() {
                   </svg>
                 </span>
                 <input
-                  placeholder="搜索订单号、商品名、状态或收件人…"
+                  value={query.trim()}
+                  onChange={e => {
+                    setQuery(e.target.value.trim())
+                  }}
+                  placeholder="搜索订单号、商品名…"
                   className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-4 text-sm text-slate-900 shadow-inner shadow-slate-100 outline-none ring-sky-500/0 transition focus:border-sky-300 focus:ring-2 focus:ring-sky-500/20"
                 />
               </div>
@@ -123,14 +138,14 @@ export default function OrdersPage() {
         <div className="mx-auto max-w-5xl px-4 py-10">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-500">
             <span>
-              共 <strong className="text-slate-800">5</strong> 条结果 （关键词「s&apos;s&apos;s」）
+              共 <strong className="text-slate-800">{filterData.length}</strong> 条结果
             </span>
             <span className="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-600">
-              支持订单号 / 商品 / 状态模糊搜索
+              支持订单号 / 商品名 模糊搜索
             </span>
           </div>
 
-          {false ? (
+          {filterData.length == 0 ? (
             <div className="rounded-2xl border border-dashed border-slate-200 bg-white/80 py-20 text-center shadow-sm">
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
                 <svg className="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -149,13 +164,16 @@ export default function OrdersPage() {
               <button
                 type="button"
                 className="mt-6 rounded-xl bg-sky-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-sky-700"
+                onClick={() => {
+                  setQuery('')
+                }}
               >
                 清空搜索
               </button>
             </div>
           ) : (
             <ul className="space-y-6">
-              {orders.map(item => (
+              {filterData.map(item => (
                 <li
                   key={item.id}
                   className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm ring-1 ring-slate-900/5 hover:shadow-md"

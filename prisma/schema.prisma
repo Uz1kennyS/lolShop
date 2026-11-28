@@ -107,3 +107,15 @@ enum order_status {
   completed
   cancelled
 }
+
+model address {
+  id        Int     @id @default(autoincrement())
+  tag       String  @db.VarChar(32)
+  isDefault Boolean @default(false)
+  name      String  @db.VarChar(64)
+  tel       String  @db.VarChar(20)
+  address   String  @db.VarChar(255)
+  userId    Int
+
+  @@index([userId], map: "idx_userId")
+}

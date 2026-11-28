@@ -1,4 +1,5 @@
 import prisma from '@/lib/prisma'
+import { AUTH_COOKIE_NAME, getCookieOptions } from '@/lib/auth'
 import { NextResponse } from 'next/server'
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
@@ -47,6 +48,7 @@ export async function POST(request: Request) {
       process.env.JWT_SECRET || 'your-default-jwt-secret-key',
       { expiresIn: '7d' }
     )
+    console.log(token)
 
     const response = NextResponse.json(
       {
@@ -62,14 +64,9 @@ export async function POST(request: Request) {
       { status: 200 }
     )
 
-    // 将 token 写入 httpOnly Cookie，方便后续鉴权
-    // 同源请求自动携带cookie
-    response.cookies.set('auth_token', token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      maxAge: 60 * 60 * 24 * 7, // 7 天
-      path: '/',
-    })
+    // 将 token 写入 httpOnly Cookie，方便同源/同主域子域名共享鉴权
+    // 若其他跨域项目需共用，可直接使用响应体中的 token，并通过 Authorization: Bearer <token> 传递
+    response.cookies.set(AUTH_COOKIE_NAME, token, getCookieOptions())
 
     return response
   } catch (error) {

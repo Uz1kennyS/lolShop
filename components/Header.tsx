@@ -70,9 +70,6 @@ export default function Header() {
               <Link href="/products" className={naviLink}>
                 商品
               </Link>
-              <Link href="/dashboard" className={naviLink}>
-                控制台
-              </Link>
               <Link href="/orders" className={naviLink}>
                 我的订单
               </Link>
